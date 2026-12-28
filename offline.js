@@ -72,3 +72,17 @@ window.OFF=(()=>{
  if(document.readyState==='complete')start();else addEventListener('load',start);
  return {paint};
 })();
+/* Unique visitors, at the foot of every page. GoatCounter, no cookies. Each browser is counted once, the first time it opens the site. */
+(()=>{
+ const P='/Aqeedah-Compendium/visitors',H='https://zax1972.goatcounter.com/',el=document.getElementById('visits');
+ if(!el||!/\.github\.io$/.test(location.hostname))return;
+ let seen=true;try{seen=!!localStorage.aqseen}catch(e){} // no storage: cannot tell a new visitor from an old one, so do not count
+ const show=n=>{if(!n)return;el.innerHTML=`<span class="ven">Unique visitors: <b>${n}</b></span><span class="var" lang="ar">عدد الزوار: <b>${n}</b></span>`;el.hidden=false};
+ const read=()=>fetch(H+'counter/'+encodeURIComponent(P)+'.json').then(r=>r.json()).then(j=>{const c=String(j.count||'').replace(/[^\d.,\s]/g,'').trim();show(c&&c!=='0'?c:seen?'1':'')}).catch(()=>{});
+ if(seen)return read();
+ window.goatcounter={no_onload:true,no_events:true};
+ const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter=H+'count';
+ g.onload=()=>{const G=window.goatcounter;if(G.filter&&G.filter())return read();
+  G.count({path:P,title:'Aqeedah Compendium: unique visitors'});seen=true;try{localStorage.aqseen='1'}catch(e){}setTimeout(read,1500)};
+ g.onerror=read;document.head.append(g);
+})();

@@ -218,3 +218,6 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 .sheet footer{display:flex;flex-wrap:wrap;gap:8px;padding:10px 18px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--rule)}.sheet form{display:flex;flex:1 1 230px;gap:8px;min-width:0}.sheet form .fld{flex:1;min-width:0;width:auto}
 @media (pointer:coarse){[lang=ar],.sheet{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input[lang=ar]{-webkit-user-select:text;user-select:text}}
 @media (max-width:640px){.sheet{height:80vh;height:80dvh}.sheet header strong{font-size:1.55rem}}
+/* visitor count */
+#visits{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 22px;padding:16px 18px 24px;color:var(--soft);text-align:center}#visits[hidden]{display:none}#visits b{color:var(--ink)}
+html[lang=en] .lang1 .var,html[lang=ar] .lang1 .ven{display:none}
