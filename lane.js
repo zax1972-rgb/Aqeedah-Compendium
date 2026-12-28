@@ -23,6 +23,7 @@ window.LANE=(()=>{
   h=k1(bare(h)).replace(/^ال/,'').split(' ')[0];w=k1(w);if(!h)return 0;const W=[w];
   for(const p of ['و','ف'])if(w.startsWith(p))W.push(w.slice(1));
   for(const x of [...W])for(const p of ['ال','بال','كال','لل','ب','ل','ك'])if(x.startsWith(p))W.push(x.slice(p.length));
+  for(const x of [...W])for(const p of ['هما','هم','هن','ها','كم','نا','ه','ك'])if(x.endsWith(p)&&x.length-p.length>2){const y=x.slice(0,-p.length);W.push(y);if(y.endsWith('ت'))W.push(y.slice(0,-1)+'ه')}
   let m=0;for(const x of W){if(x===h)m=Math.max(m,50+h.length);else if(h.length>2&&x.startsWith(h)&&x.length-h.length<4)m=Math.max(m,20+h.length*3-(x.length-h.length));else if(x.length>2&&h.startsWith(x)&&h.length-x.length<2)m=Math.max(m,18+x.length)}
   return m;
  }
