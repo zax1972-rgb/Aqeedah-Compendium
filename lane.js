@@ -18,13 +18,18 @@ window.LANE=(()=>{
   for(const x of t){const r=await one(x);if(r)return r}
   const I=await get('lane/idx.json'),q=bare(w).replace(/[أإآؤئ]/g,'ء'),i=I.k.findIndex(k=>k===q||k.length===2&&k+k[1]===q);return i<0?[]:[i];
  }
+ const PIN={'علم':'عِلْمٌ','شرك':'شِرْكٌ','كسب':'كَسَبَ','كرامه':'كَرُمَ','كرامات':'كَرُمَ'};
+ // a verbal noun belongs to the verb form it comes from
+ const form=w=>{const y=norm(w).replace(/^(و|ف)?(ال|بال|كال|لل)?/,''),x=/^ت..ي.$/.test(y)?y:y.replace(/(ه|ها|هم|ات)$/,'');return /^ت..ي.$/.test(x)?2:/^است..ا.?$/.test(x)?10:/^ا.ت.ا.$/.test(x)?8:0};
  // how well a headword fits the word pressed
  function fit(h,w){
-  h=k1(bare(h)).replace(/^ال/,'').split(' ')[0];w=k1(w);if(!h)return 0;const W=[w];
+  h=k1(bare(h)).replace(/^ال/,'').split(' ')[0];w=k1(w);if(!h)return 0;const W=[w];if(w.includes('صراط'))W.push('سراط');
   for(const p of ['و','ف'])if(w.startsWith(p))W.push(w.slice(1));
   for(const x of [...W])for(const p of ['ال','بال','كال','لل','ب','ل','ك'])if(x.startsWith(p))W.push(x.slice(p.length));
-  for(const x of [...W])for(const p of ['هما','هم','هن','ها','كم','نا','ه','ك'])if(x.endsWith(p)&&x.length-p.length>2){const y=x.slice(0,-p.length);W.push(y);if(y.endsWith('ت'))W.push(y.slice(0,-1)+'ه')}
+  for(const x of [...W]){if(x.endsWith('ات')&&x.length>3)W.push(x.slice(0,-2)+'ه');for(const p of ['هما','هم','هن','ها','كم','نا','ه','ك'])if(x.endsWith(p)&&x.length-p.length>2){const y=x.slice(0,-p.length);W.push(y);if(y.endsWith('ت'))W.push(y.slice(0,-1)+'ه')}}
   let m=0;for(const x of W){if(x===h)m=Math.max(m,50+h.length);else if(h.length>2&&x.startsWith(h)&&x.length-h.length<4)m=Math.max(m,20+h.length*3-(x.length-h.length));else if(x.length>2&&h.startsWith(x)&&h.length-x.length<2)m=Math.max(m,18+x.length)}
+  // same consonants with a different long vowel, as in استواء and استوى
+  if(!m){const sk=x=>x.replace(/[اويءه]/g,'');for(const x of W)if(sk(x).length>1&&sk(x)===sk(h)&&x[0]===h[0])m=Math.max(m,12+h.length)}
   return m;
  }
  const AR=/[\u0600-\u06ff\ufb50-\ufdff\ufe70-\ufefe][\u0600-\u06ff\ufb50-\ufdff\ufe70-\ufefe\s\u200c-\u200f]*/g;
@@ -35,7 +40,11 @@ window.LANE=(()=>{
   const me=++turn;el.innerHTML=`<p class="note">${s('wait')}</p>`;
   try{
    const I=await get('lane/idx.json'),E=(await get(`lane/${I.s[i]}.json`))[i];if(me!==turn)return;
-   const R=E.map((e,j)=>[fit(e[0],w),j]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]),best=R[0][0]>0?R[0][1]:0;
+   const F=form(w),noun=/^(و|ف)?(ال|بال|كال|لل)/.test(w);
+   // Lane often gives a verbal noun only inside its verb, after "inf. n."
+   const W=norm(w).replace(/^(و|ف)?(ال|بال|كال|لل)?/,''),inf=h=>{const m=/inf\. n\.(.{0,90})/.exec(h.slice(0,420));return m&&W.length>3&&(norm(m[1]).match(WORD)||[]).includes(W)?56:0};
+   const pin=PIN[W]||(/^ملا[يئ]ك/.test(W)?'مَأْلَكٌ':'');
+   const R=E.map((e,j)=>{const v=(/^\S+(?: \S+){0,3}? (\d+)\b/.exec(e[1])||[])[1];return [(pin&&plain(e[1]).startsWith(pin)?200:0)+Math.max(fit(e[0],w),inf(e[1]))+(F&&+v===F?60:0)+(noun&&!v?4:0)*(fit(e[0],w)>0),j]}).sort((a,b)=>b[0]-a[0]||(a[0]?E[b[1]][1].length-E[a[1]][1].length:a[1]-b[1])),best=R[0][0]>0?R[0][1]:0;
    const item=j=>`<details${j===best?' open':''}><summary><b lang="ar">${esc(E[j][0])}</b><span>${esc(plain(E[j][1]).slice(0,110))}</span></summary><div class="ent" dir="ltr" lang="en">${fmt(E[j][1])}</div></details>`;
    const order=[best,...E.keys()].filter((j,x,a)=>a.indexOf(j)===x);
    el.innerHTML=order.slice(0,12).map(item).join('')+(order.length>12?`<button class="btn" id="lnmore">${s('more',order.length)}</button>`:'');
