@@ -18,7 +18,7 @@ window.LANE=(()=>{
   for(const x of t){const r=await one(x);if(r)return r}
   const I=await get('lane/idx.json'),q=bare(w).replace(/[أإآؤئ]/g,'ء'),i=I.k.findIndex(k=>k===q||k.length===2&&k+k[1]===q);return i<0?[]:[i];
  }
- const PIN={'علم':'عِلْمٌ','شرك':'شِرْكٌ','كسب':'كَسَبَ','كرامه':'كَرُمَ','كرامات':'كَرُمَ'};
+ const PIN={'شفاعه':'شَفَعَهُ','ايمان':'إِيمَانٌ','كفر':'كُفْرٌ','نفاق':'نَافَقَ','نزول':'نَزَلَ','نزوله':'نَزَلَ','علم':'عِلْمٌ','شرك':'شِرْكٌ','كسب':'كَسَبَ','كرامه':'كَرُمَ','كرامات':'كَرُمَ'};
  // a verbal noun belongs to the verb form it comes from
  const form=w=>{const y=norm(w).replace(/^(و|ف)?(ال|بال|كال|لل)?/,''),x=/^ت..ي.$/.test(y)?y:y.replace(/(ه|ها|هم|ات)$/,'');return /^ت..ي.$/.test(x)?2:/^است..ا.?$/.test(x)?10:/^ا.ت.ا.$/.test(x)?8:0};
  // how well a headword fits the word pressed
